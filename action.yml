@@ -14,6 +14,9 @@ inputs:
   gpg-key-id:
     description: GPG key ID of the PGP key in `gpg-privkey`
     required: false
+  gpg-passphrase:
+    description: The passphrase of the GPG key
+    required: false
   forge-hostname:
     description: Hostname of the Git forge this action runs on, gets populated in the SSH config
     required: true
@@ -112,12 +115,18 @@ runs:
       shell: bash
       if: inputs.gpg-privkey && inputs.gpg-key-id
       run: |
-        gpg --import <(cat <<< "${GPG_PRIVKEY:?}")
+        mkdir -p "$HOME/.gnupg" && chmod 700 "$HOME/.gnupg"
+        printf '%s\n' "$GPG_PRIVKEY" > "$RUNNER_TEMP/gpg.key"
+        gpg --batch --pinentry-mode loopback \
+            ${GPG_PASSPHRASE:+--passphrase "$GPG_PASSPHRASE"} \
+            --import "$RUNNER_TEMP/gpg.key"
+        rm -f "$RUNNER_TEMP/gpg.key"
         git config --global user.signingKey "${GPG_KEY_ID:?}"
         git config --global commit.gpgSign true
       env:
         GPG_PRIVKEY: "${{ inputs.gpg-privkey }}"
         GPG_KEY_ID: "${{ inputs.gpg-key-id }}"
+        GPG_PASSPHRASE: "${{ inputs.gpg-passphrase }}"
     - name: configure git
       shell: bash
       run: |

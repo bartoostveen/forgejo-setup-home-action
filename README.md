@@ -26,6 +26,7 @@ This also does a few connection tests, so your pipeline fails early if SSH is br
 | `ssh-known-hosts` | SSH known hosts file, useful for locking the Git forge's public keys | `false` | `""` |
 | `gpg-privkey` | GPG private key to import in the OpenPGP keyboy | `false` | `""` |
 | `gpg-key-id` | GPG key ID of the PGP key in `gpg-privkey` | `false` | `""` |
+| `gpg-passphrase` | The passphrase of the GPG key | `false` | `""` |
 | `forge-hostname` | Hostname of the Git forge this action runs on, gets populated in the SSH config | `true` | `git.bartoostveen.nl` |
 | `forge-username` | Username of the Git forge this action runs on | `true` | `forgejo` |
 | `git-user-name` | Git committer username, gets used when running `git commit` | `true` | `forgejo-actions[bot]` |
