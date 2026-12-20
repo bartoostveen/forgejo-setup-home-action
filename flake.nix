@@ -39,24 +39,31 @@
         }:
 
         let
-          action-docs = inputs'.bart-packages.packages.action-docs;
+          inherit (inputs'.bart-packages.packages)
+            action-docs
+            ;
+
+          inherit (pkgs)
+            markdownlint-cli2
+            ;
         in
         {
           treefmt = {
+            programs.nixfmt.enable = true;
+            programs.deadnix.enable = true;
+            programs.yamlfmt.enable = true;
+
             programs.actionlint.enable = true;
             settings.formatter.actionlint.options = [
               "-config-file"
               ".forgejo/actionlint.yaml"
             ];
-            programs.nixfmt.enable = true;
-            programs.deadnix.enable = true;
-            programs.yamlfmt.enable = true;
             settings.formatter.action-docs = {
               command = pkgs.writeShellApplication {
                 name = "run-action-docs";
                 runtimeInputs = [
                   action-docs
-                  pkgs.markdownlint-cli
+                  markdownlint-cli2
                 ];
                 text = ''
                   set -e
@@ -76,7 +83,7 @@
 
                     sed -i -e 's|<p>||g' -e 's|</p>||g' "$file"
                     sed -i -e 's|<code>|`|g' -e 's|</code>|`|g' "$file"
-                    markdownlint -f "$file" || true # leniently accept defeat if action-docs made a mess
+                    markdownlint --fix "$file" || true # leniently accept defeat if action-docs made a mess
                     post_hash=$(sha256sum "$file" | cut -d' ' -f1)
                     if [ "$pre_hash" = "$post_hash" ]; then
                       touch -d "$orig_time" "$file"
@@ -94,6 +101,7 @@
           devShells.default = pkgs.mkShell {
             packages = [
               action-docs
+              markdownlint-cli2
             ];
           };
         };
